@@ -1,20 +1,10 @@
-import { defineStore } from '#q-app/wrappers'
 import { createPinia } from 'pinia'
 
-/*
- * If not building with SSR mode, you can
- * directly export the Store instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Store instance.
- */
+const pinia = createPinia()
 
-export default defineStore((/* { ssrContext } */) => {
-  const pinia = createPinia()
+export default pinia
 
-  // You can add Pinia plugins here
-  // pinia.use(SomePiniaPlugin)
-
-  return pinia
-})
+// Re-export all stores from modules
+export { useMainStore } from './modules/main/index.js'
+export { useAuthStore } from './modules/auth/index.js'  
+export { useAudioStore } from './modules/audio/index.js'

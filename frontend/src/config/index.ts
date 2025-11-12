@@ -2,8 +2,10 @@
 export const config = {
   API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
   WEBSOCKET_URL: import.meta.env.VITE_WEBSOCKET_URL || 'http://localhost:3000',
-  SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || '',
-  SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
+  
+  // N8N Integration
+  N8N_WEBHOOK_URL: import.meta.env.VITE_N8N_WEBHOOK_URL || 'http://localhost:5678/webhook',
+  N8N_API_URL: import.meta.env.VITE_N8N_API_URL || 'http://localhost:5678/api/v1',
   
   // Voice Configuration
   VOICE: {
@@ -12,7 +14,7 @@ export const config = {
     BIT_DEPTH: 16,
     MAX_DURATION: 300, // 5 minutes
     CHUNK_SIZE: 4096,
-    DEFAULT_VOICE: 'alloy',
+    DEFAULT_VOICE: 'nova', // Friday-like voice
     SUPPORTED_FORMATS: ['webm', 'mp3', 'wav']
   },
   
@@ -31,6 +33,15 @@ export const features = {
   TEXT_CHAT: true,
   MEMORY_EXPORT: true,
   N8N_INTEGRATION: true,
-  PWA: true,
-  MOBILE_APP: true
+  PWA: false,
+  MOBILE_APP: false
+}
+
+// N8N Workflow Configuration
+export const n8nWorkflows = {
+  CONVERSATION_PROCESSING: 'conversation-processor',
+  MEMORY_EXTRACTION: 'memory-extractor',
+  KNOWLEDGE_INDEXING: 'knowledge-indexer',
+  USER_MANAGEMENT: 'user-manager',
+  VOICE_TRANSCRIPTION: 'voice-transcriber'
 }
