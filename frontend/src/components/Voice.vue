@@ -302,7 +302,7 @@ onUnmounted(() => {
 /* ===== NEON CYBERPUNK THEME ===== */
 
 .voice-container {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--navbar-height, 80px)); /* Account for navbar height */
   background: linear-gradient(
     135deg,
     rgba(0, 13, 26, 0.95) 0%,

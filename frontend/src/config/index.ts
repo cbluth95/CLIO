@@ -31,8 +31,8 @@ export const config = {
 export const features = {
   VOICE_CHAT: true,
   TEXT_CHAT: true,
-  MEMORY_EXPORT: true,
-  N8N_INTEGRATION: true,
+  MEMORY_EXPORT: false,
+  N8N_INTEGRATION: false,  // Disabled for now
   PWA: false,
   MOBILE_APP: false
 }

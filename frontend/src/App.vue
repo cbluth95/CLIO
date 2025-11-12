@@ -18,6 +18,10 @@
 
 <style>
 /* Global Dark Neon Theme **MUFFINMAN** */
+:root {
+  --navbar-height: 80px;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -90,7 +94,7 @@ body {
 }
 
 .main-content {
-  min-height: calc(100vh - 80px);
+  min-height: calc(100vh - var(--navbar-height));
   background: transparent;
 }
 
@@ -120,6 +124,10 @@ body {
 
 /* Media queries for responsiveness */
 @media (max-width: 768px) {
+  :root {
+    --navbar-height: 140px; /* Taller navbar on mobile due to column layout */
+  }
+
   .navbar {
     padding: 1rem;
     flex-direction: column;

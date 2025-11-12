@@ -1,4 +1,4 @@
-import { config, n8nWorkflows } from '../../../config'
+import { config, n8nWorkflows, features } from '../../../config'
 
 export default function useAuthActions(state) {
   const generateSessionId = () => {
@@ -32,13 +32,15 @@ export default function useAuthActions(state) {
         sessionStartTime: new Date().toISOString()
       }
       
-      // Send session info to N8N for tracking
-      await sendToN8N(n8nWorkflows.USER_MANAGEMENT, {
-        action: 'create_guest_session',
-        sessionId: guestId,
-        timestamp: new Date().toISOString(),
-        userAgent: navigator.userAgent
-      })
+      // Send session info to N8N for tracking (only if enabled)
+      if (features.N8N_INTEGRATION) {
+        await sendToN8N(n8nWorkflows.USER_MANAGEMENT, {
+          action: 'create_guest_session',
+          sessionId: guestId,
+          timestamp: new Date().toISOString(),
+          userAgent: navigator.userAgent
+        })
+      }
       
       console.log('Guest session created:', guestId)
       return state.user.value
@@ -56,8 +58,8 @@ export default function useAuthActions(state) {
     try {
       state.preferences.value = { ...state.preferences.value, ...newPreferences }
       
-      // Send preferences to N8N for persistence
-      if (state.user.value) {
+      // Send preferences to N8N for persistence (only if enabled)
+      if (features.N8N_INTEGRATION && state.user.value) {
         await sendToN8N(n8nWorkflows.USER_MANAGEMENT, {
           action: 'update_preferences',
           userId: state.user.value.id,
@@ -76,7 +78,7 @@ export default function useAuthActions(state) {
 
   const logout = async () => {
     try {
-      if (state.user.value) {
+      if (features.N8N_INTEGRATION && state.user.value) {
         await sendToN8N(n8nWorkflows.USER_MANAGEMENT, {
           action: 'end_session',
           sessionId: state.sessionId.value,
@@ -103,6 +105,12 @@ export default function useAuthActions(state) {
   }
 
   const sendToN8N = async (workflow, data) => {
+    // Skip if N8N integration is disabled
+    if (!features.N8N_INTEGRATION) {
+      console.log('N8N integration disabled, skipping webhook call:', workflow, data)
+      return { success: true, skipped: true }
+    }
+    
     try {
       const response = await fetch(`${config.N8N_WEBHOOK_URL}/${workflow}`, {
         method: 'POST',
@@ -120,6 +128,7 @@ export default function useAuthActions(state) {
     } catch (err) {
       console.error('N8N request error:', err)
       // Don't throw error for N8N failures, just log them
+      return { success: false, error: err.message }
     }
   }
 
@@ -139,6 +148,19 @@ export default function useAuthActions(state) {
     try {
       if (!state.user.value) {
         throw new Error('No user session active')
+      }
+      
+      // If N8N integration is disabled, return local session data
+      if (!features.N8N_INTEGRATION) {
+        return {
+          success: true,
+          data: {
+            user: state.user.value,
+            session: state.sessionData.value,
+            preferences: state.preferences.value,
+            exportTime: new Date().toISOString()
+          }
+        }
       }
       
       const response = await sendToN8N(n8nWorkflows.MEMORY_EXTRACTION, {

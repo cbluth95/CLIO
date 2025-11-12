@@ -44,17 +44,43 @@ class OpenAIService {
     try {
       this.ensureClient();
       
+      // Build messages array with proper format
       const messages = [
         {
           role: 'system',
           content: `You are CLIO, a personalized AI conversation assistant. You are intelligent, helpful, and remember context from previous conversations. Respond naturally and conversationally.`
-        },
-        ...context,
-        {
-          role: 'user',
-          content: message
         }
       ];
+      
+      // Process context array and ensure proper message format
+      if (Array.isArray(context) && context.length > 0) {
+        for (const contextItem of context) {
+          // Handle different context formats
+          if (typeof contextItem === 'object' && contextItem.text && contextItem.sender) {
+            messages.push({
+              role: contextItem.sender === 'user' ? 'user' : 'assistant',
+              content: contextItem.text
+            });
+          } else if (typeof contextItem === 'object' && contextItem.role && contextItem.content) {
+            // Already in correct format
+            messages.push(contextItem);
+          } else if (typeof contextItem === 'string') {
+            // Treat as user message if just a string
+            messages.push({
+              role: 'user',
+              content: contextItem
+            });
+          }
+        }
+      }
+      
+      // Add the current user message
+      messages.push({
+        role: 'user',
+        content: message
+      });
+
+      logger.info(`Sending ${messages.length} messages to OpenAI`);
 
       const completion = await this.client.chat.completions.create({
         model: 'gpt-3.5-turbo',

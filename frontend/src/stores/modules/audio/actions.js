@@ -73,6 +73,11 @@ export default function useAudioActions(state) {
         const audioLevelPercentage = Math.max(0, ((state.currentAudioLevel.value + 100) / 100) * 100)
         state.audioLevel.value = audioLevelPercentage
 
+        // Debug audio levels every few seconds
+        if (Math.random() < 0.01) { // ~1% chance per frame
+          console.log(`Audio Debug: Level=${state.currentAudioLevel.value.toFixed(1)}dB, Percentage=${audioLevelPercentage.toFixed(1)}%, RMS=${rms.toFixed(1)}`)
+        }
+
         const voiceThreshold = -50 + (state.voiceSensitivity.value / 100) * 30
         const voiceDetected = state.currentAudioLevel.value > voiceThreshold
 
